@@ -6,6 +6,11 @@ import cv2 as cv
 import mediapipe as mp
 import random
 from screeninfo import get_monitors
+from flask import Flask
+
+
+
+
 
 
 
