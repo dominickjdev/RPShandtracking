@@ -6,17 +6,22 @@ import cv2 as cv
 import mediapipe as mp
 import random
 from screeninfo import get_monitors
-#testing
+
+
+
 #branding ----------------------------------------------------------------
 trojan_blue = (242, 178, 2)
 trojan_darkblue = (101,65,0)
 trojan_darkgray = (83,79,77)
 white = (255,255,255)
+#set font?
+
 #filter out other signs---------------------------------------------------
 RPS_signs = mp.tasks.components.processors.ClassifierOptions(
     category_allowlist=["Closed_Fist", "Open_Palm", "Victory", "Thumb_Up"],
     score_threshold=0.6,
 )
+
 #------------------------------------------------------------------------
 hand_sign = {
     "Open_Palm": "Paper",
@@ -72,8 +77,8 @@ cap.set(cv.CAP_PROP_FRAME_WIDTH, primary_width)
 cap.set(cv.CAP_PROP_FRAME_HEIGHT, primary_height)
 start = time.monotonic()
 last_timestamp_ms = -1
-countdown_start = None   # set while counting down
-frozen = None            # set while the picture is frozen
+countdown_start = None   
+frozen = None            
 
 with mp.tasks.vision.GestureRecognizer.create_from_options(options) as recognizer:
     while True:
