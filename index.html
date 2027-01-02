@@ -1,3 +1,7 @@
+<!--html was created useing claude to convert the python code when trying to port it onto web hosting.
+I (dominick) have since gone over it and made changes. Heads up in case there is something awful in here.-->
+
+
 <!doctype html>
 <html lang="en">
 <head>
@@ -5,15 +9,27 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cyber RPS</title>
 <style>
-  body { margin: 0; background: #004165; color: #fff; font-family: system-ui, sans-serif; text-align: center; }
+  :root {
+    --trojan-blue: #00779e;
+    --trojan-darkblue: #003552;
+    --trojan-darkgray: #4d4f53;
+    --white: #FFFFFF;
+  }
+
+  body { margin: 0; background: var(--trojan-darkblue); color: #fff; font-family: system-ui, sans-serif; text-align: center; }
   h1 { margin: 16px; }
-  canvas { max-width: 100%; max-height: 72vh; background: #4D4F53; }
-  button { margin: 12px; padding: 12px 28px; font: inherit; border: 0; border-radius: 6px; background: #02B2F2; color: #004165; cursor: pointer; }
+  #stage { display: flex; justify-content: center; align-items: center; gap: 24px; }
+  canvas { min-width: 0; max-width: 70vw; max-height: 72vh; background: var(--trojan-darkgray); position: relative; left: 0px; }
+  img { width: 300px; max-width: 25vw; }
+  button { margin: 12px; padding: 12px 28px; font: inherit; border: 0; border-radius: 6px; background: var(--trojan-blue); color: var(--white); cursor: pointer; }
 </style>
 </head>
 <body>
 <h1>Cyber RPS</h1>
-<canvas id="view" width="640" height="480"></canvas>
+<div id="stage">
+  <img id="mascot" src="cy_idle.jpeg" alt="Cy">
+  <canvas id="view" width="640" height="480"></canvas>
+</div>
 <p id="status">Loading…</p>
 <button id="start" hidden>Try again</button>
 
@@ -35,6 +51,18 @@ let recognizer;
 let countdownStart = null;
 let holdUntil = 0;
 
+const IMAGES = {
+  Closed_Fist: "cy_rockthrow.jpeg",
+  Open_Palm: "cy_paperthrow.jpeg",
+  Victory: "cy_scissorsthrow.jpeg",
+  idle: "cy_idle.jpeg",
+};
+const mascot = document.getElementById("mascot");
+
+function show(state) {
+  if (mascot.getAttribute("src") !== IMAGES[state]) mascot.src = IMAGES[state];
+}
+
 function text(message, x, y, size) {
   ctx.font = `bold ${size}px system-ui, sans-serif`;
   ctx.textAlign = "center";
@@ -49,10 +77,11 @@ function playRound(sign) {
   if (SIGNS[sign]) {
     const choices = Object.keys(SIGNS);
     const bot = choices[Math.floor(Math.random() * choices.length)];
+    show(bot);
     const outcome = sign === bot ? "Tie!" : BEATS[sign] === bot ? "You win!" : "You lose!";
     lines = [outcome, `You: ${SIGNS[sign]}   Bot: ${SIGNS[bot]}`];
   }
-  ctx.fillStyle = "#004165";
+  ctx.fillStyle = "#003552";
   ctx.fillRect(0, 0, w, h * 0.25);
   text(lines[0], w / 2, h * 0.09, h * 0.1);
   if (lines[1]) text(lines[1], w / 2, h * 0.19, h * 0.05);
@@ -63,6 +92,7 @@ function loop() {
   const now = performance.now();
   // While holding a result, leave the last picture on screen
   if (now < holdUntil || video.readyState < 2) return;
+  show("idle");
 
   const w = video.videoWidth, h = video.videoHeight;
   if (canvas.width !== w || canvas.height !== h) {
@@ -75,7 +105,7 @@ function loop() {
   const top = result.gestures[0]?.[0];
   const name = top && top.score >= 0.6 ? top.categoryName : "";
 
-  ctx.fillStyle = "#02B2F2";
+  ctx.fillStyle = "#00779e";
   for (const hand of result.landmarks) {
     for (const p of hand) {
       ctx.beginPath();
