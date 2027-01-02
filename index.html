@@ -27,7 +27,10 @@ I (dominick) have since gone over it and made changes. Heads up in case there is
 <body>
 <h1>Cyber RPS</h1>
 <div id="stage">
-  <img id="mascot" src="cy_idle.jpg" alt="Cy">
+    <div>
+    <img id="mascot" src="cy_idle.jpg" alt="Cy">
+    <p id="algo">Algorithm: none yet</p>
+  </div>
   <canvas id="view" width="640" height="480"></canvas>
 </div>
 <p id="status">Loading…</p>
@@ -35,6 +38,11 @@ I (dominick) have since gone over it and made changes. Heads up in case there is
 
 <script type="module">
 import { FilesetResolver, GestureRecognizer } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs";
+
+
+//game history + switcher
+const pastbot = [], pastplayer = [];
+let algocount = 3, algo = 1;
 
 const SIGNS = { Closed_Fist: "Rock", Open_Palm: "Paper", Victory: "Scissors" };
 const BEATS = { Open_Palm: "Closed_Fist", Closed_Fist: "Victory", Victory: "Open_Palm" };
@@ -54,7 +62,7 @@ let holdUntil = 0;
 const IMAGES = {
   Closed_Fist: "cy_rockthrow.jpg",
   Open_Palm: "cy_paperthrow.jpg",
-  Victory: "cy_scissorsthrow.jpg",
+  Victory: "cy_scissorthrow.jpg",
   idle: "cy_idle.jpg",
 };
 const mascot = document.getElementById("mascot");
@@ -76,8 +84,11 @@ function playRound(sign) {
   let lines = ["No throw!"];
   if (SIGNS[sign]) {
     const choices = Object.keys(SIGNS);
-    const bot = choices[Math.floor(Math.random() * choices.length)];
+    const bot = botThrow();
     show(bot);
+    if(pastplayer.length >=10){
+      pastplayer.shift();}
+    pastplayer.push(sign);
     const outcome = sign === bot ? "Tie!" : BEATS[sign] === bot ? "You win!" : "You lose!";
     lines = [outcome, `You: ${SIGNS[sign]}   Bot: ${SIGNS[bot]}`];
   }
@@ -85,6 +96,72 @@ function playRound(sign) {
   ctx.fillRect(0, 0, w, h * 0.25);
   text(lines[0], w / 2, h * 0.09, h * 0.1);
   if (lines[1]) text(lines[1], w / 2, h * 0.19, h * 0.05);
+}
+function botThrow() {
+
+  const min = 1, max = 3;
+  if(algocount === 3){
+    algocount = 0;
+    algo = Math.floor(Math.random() * (max - min + 1)) + min
+  }
+ // const ALGO_NAMES = { 1: "Random", 2: "Counter last throw", 3: "Repeat detector" };
+ const ALGO_NAMES = { 1: "1", 2: "2", 3: "3" };
+  document.getElementById("algo").textContent = `Algorithm: ${ALGO_NAMES[algo]}`;
+
+
+  const choices = Object.keys(SIGNS);
+  if (algo === 1) {
+    algocount++;
+    // Random throw
+    const thrown = choices[Math.floor(Math.random() * choices.length)];
+    if(pastbot.length >=10){
+      pastbot.shift();}
+    pastbot.push(thrown);
+    
+    return thrown;
+  }
+  if (algo === 2) {
+    algocount++;
+    // Counter the player's last throw
+    if(pastplayer.length === 0){
+      const thrown = choices[Math.floor(Math.random() * choices.length)];
+      if(pastbot.length >=10){
+        pastbot.shift();}
+      pastbot.push(thrown);
+      
+      return thrown;
+    }
+    const lastPlayerThrow = pastplayer[pastplayer.length - 1];
+    const counterThrow = Object.keys(BEATS).find(key => BEATS[key] === lastPlayerThrow);
+    if(pastbot.length >=10){
+      pastbot.shift();}
+    pastbot.push(counterThrow);
+    
+    return counterThrow;
+  }
+  if (algo ===3){
+    algocount++;
+    //see if 2 throw in a row match, counter
+        if (pastplayer.length >= 2) {
+      if (pastplayer.at(-1) === pastplayer.at(-2)){
+        const thrown = Object.keys(BEATS).find(key => BEATS[key] === pastplayer[0]);
+        if(pastbot.length >=10){
+          pastbot.shift();}
+        pastbot.push(thrown);
+        return thrown;
+    }}
+    const thrown = choices[Math.floor(Math.random() * choices.length)];
+    if(pastbot.length >=10){
+      pastbot.shift();}
+    pastbot.push(thrown);
+    
+    return thrown;
+  }
+
+
+ 
+
+
 }
 
 function loop() {
